@@ -1,0 +1,14 @@
+{
+  "name": "jlmlh-agent-webchat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Root package for the jlmlh-agent-webchat pnpm workspace",
+  "scripts": {
+    "dev": "echo 'Use pnpm --filter web dev to run the web app'",
+    "build": "pnpm --filter web build"
+  },
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  }
+}

@@ -1,0 +1,117 @@
+[project]
+name = "jlmlh-api"
+version = "0.1.0"
+description = "Jlmlh Agent Webchat — FastAPI backend"
+requires-python = ">=3.12"
+dependencies = [
+    # Web framework
+    "fastapi>=0.115,<0.116",
+    "uvicorn[standard]>=0.32,<0.33",
+    "sse-starlette>=2.1,<3",
+    "python-multipart>=0.0.12,<1",
+
+    # Settings & validation
+    "pydantic>=2.9,<3",
+    "pydantic-settings>=2.5,<3",
+
+    # Database
+    "sqlalchemy[asyncio]>=2.0.35,<2.1",
+    "asyncpg>=0.29,<0.31",
+    "alembic>=1.13,<2",
+    "pgvector>=0.3.5,<0.4",
+
+    # Cache / queue
+    "redis>=5.1,<6",
+    "arq>=0.26,<0.27",
+
+    # Auth
+    "passlib[bcrypt]>=1.7.4,<2",
+    "bcrypt>=4.0,<4.1",  # passlib 1.7.4 incompatibility with bcrypt >= 4.1
+    "pyjwt>=2.9,<3",
+
+    # LangChain
+    "langchain>=0.3,<0.4",
+    "langchain-core>=0.3,<0.4",
+    "langchain-openai>=0.2,<0.3",
+    "langchain-anthropic>=0.2,<0.3",
+    "langchain-community>=0.3,<0.4",
+
+    # LangGraph (agent framework) + Postgres checkpoint for state persistence
+    "langgraph>=0.2,<0.3",
+    "langgraph-checkpoint-postgres>=2.0,<3",
+
+    # HTML parsing for http_fetch tool
+    "beautifulsoup4>=4.12,<5",
+    "lxml>=5.0,<6",
+
+    # MCP (Model Context Protocol) — load tools from external MCP servers.
+    # langchain-mcp-adapters 0.2+ requires langchain-core 1.0 (not released
+    # yet for the 0.3 line), so we pin to 0.1.x for now.
+    "mcp>=1.0,<2",
+    "langchain-mcp-adapters>=0.1,<0.2",
+
+    # Encryption for admin-managed secrets (MCP server env, KB api keys).
+    "cryptography>=42,<46",
+
+    # Logging
+    "structlog>=24.4,<25",
+
+    # HTTP client (for tool calls)
+    "httpx>=0.27,<0.28",
+
+    # Email validation (for auth schemas)
+    "email-validator>=2.2,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.24,<0.25",
+    "pytest-cov>=5.0,<6",
+    "httpx>=0.27,<0.28",
+    "ruff>=0.6,<0.7",
+    "mypy>=1.11,<2",
+    "import-linter>=2.1,<3",
+    "aiosqlite>=0.20,<0.21",
+    # In-memory Redis for unit-testing the rate limiter without a live
+    # Redis instance (tests/unit/test_rate_limit.py).
+    "fakeredis>=2.20,<3",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "C4", "SIM", "TID"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-v --tb=short --strict-markers"
+
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Layers"
+type = "layers"
+layers = [
+    "app.api",
+    "app.services",
+    "app.agents",
+    "app.llm | app.tools",
+    "app.models | app.schemas",
+    "app.core",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

@@ -1,0 +1,4 @@
+# Persistent data bind-mounted into containers. Never check data into git.
+pg/
+redis/
+uploads/

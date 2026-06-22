@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light — clean white with subtle warm-neutral grays */
+    --background: 0 0% 100%;
+    --foreground: 240 10% 4%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 263 70% 60%;
+
+    /* Accent — violet. Used sparingly: AI avatar, primary buttons, active states */
+    --primary: 263 83% 58%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Destructive — used for delete confirm and per-row delete icon hover */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+  }
+  .dark {
+    /* Dark — ChatGPT-style near-black with neutral grays */
+    --background: 0 0% 13%;        /* #212121 */
+    --foreground: 0 0% 92%;        /* #ECECEC */
+    --muted: 0 0% 18%;             /* #2F2F2F */
+    --muted-foreground: 0 0% 64%;
+    --border: 0 0% 22%;
+    --input: 0 0% 22%;
+    --ring: 263 70% 65%;
+
+    --primary: 263 70% 65%;        /* lighter violet for dark mode */
+    --primary-foreground: 0 0% 100%;
+
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+  }
+}
+
+html, body { height: 100%; }
+body {
+  @apply bg-background text-foreground;
+  font-feature-settings: "cv11", "ss01";
+  font-variation-settings: "opsz" 32;
+}
+
+/* Smooth theme transitions */
+:root, .dark {
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* Scrollbars — thin, transparent track, subtle thumb that darkens on hover.
+   Uses muted-foreground as the base color so it tracks theme automatically.
+   Firefox uses scrollbar-width / scrollbar-color (the spec); WebKit needs
+   the ::-webkit-scrollbar pseudos. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.25) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.2);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.4);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}

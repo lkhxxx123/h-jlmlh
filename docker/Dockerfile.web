@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1
+FROM node:20-alpine AS builder
+WORKDIR /repo
+# China mirror for both npm (pnpm binary + transitive deps) and pnpm
+# itself — registry.npmmirror.com is the npmmirror.com CDN that's
+# ~10× faster than registry.npmjs.org from mainland networks and
+# avoids GitHub release CDN rate-limits that broke the old `wget`
+# pnpm install path.
+RUN npm config set registry https://registry.npmmirror.com \
+ && npm install -g pnpm@9.15.0 \
+ && pnpm config set registry https://registry.npmmirror.com
+COPY pnpm-workspace.yaml pnpm-lock.yaml* package.json ./
+COPY apps/web/package.json apps/web/
+COPY packages/shared-types/package.json packages/shared-types/
+RUN pnpm install --frozen-lockfile || pnpm install
+COPY apps/web apps/web
+COPY packages/shared-types packages/shared-types
+RUN pnpm --filter web build
+
+FROM node:20-alpine AS runner
+WORKDIR /repo
+ENV NODE_ENV=production
+COPY --from=builder /repo/apps/web/.next/standalone ./
+COPY --from=builder /repo/apps/web/.next/static ./apps/web/.next/static
+COPY --from=builder /repo/apps/web/public ./apps/web/public
+EXPOSE 3000
+CMD ["node", "apps/web/server.js"]

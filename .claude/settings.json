@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "WebFetch",
+      "WebSearch",
+      "Bash(*)",
+      "Bash(cd /e/AI_tools/code/h-jlmlh/apps/api && ls -la)",
+      "Read(//e/e/AI_tools/code/h-jlmlh/apps/**)",
+      "Bash(docker compose *)",
+      "Bash(python -c ' *)"
+    ],
+    "deny": [
+      "Bash(rm:*)",
+      "Bash(rm -*)",
+      "Bash(rm)",
+      "Bash(rmdir:*)",
+      "Bash(del:*)",
+      "Bash(rd:*)",
+      "Bash(Remove-Item:*)",
+      "Bash(ri:*)",
+      "Bash(erase:*)",
+      "Bash(git clean:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)"
+    ],
+    "defaultMode": "acceptEdits"
+  }
+}

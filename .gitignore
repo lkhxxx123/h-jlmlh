@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+.turbo/
+*.tsbuildinfo
+.eslintcache
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Data volumes (runtime state)
+data/uploads/*
+!data/uploads/.gitkeep
+data/pgdata/*
+!data/pgdata/.gitkeep
+data/redis/*
+!data/redis/.gitkeep
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.log
+
+# Local-only tooling (machine-specific paths, large caches)
+.codegraph/
+.mcp.json
+.claude/settings.local.json
+
+# Local test artifacts and probes (not for commit)
+# Root-level tmp probe scripts — mangled Windows-path filenames
+*probe*.py
+# Local business notes (Chinese title)
+*物流*.md
+# Widget test scaffold (jsdom + vitest) — kept uncommitted; re-add with
+# `git add -f` if/when promoted to the project test suite.
+apps/widget/tests/
+# Local widget sanity-check HTML in the public dir — do NOT ship to prod.
+apps/web/public/widget-test.html
+# docs 下大部分内容不入 git(项目笔记、计划、设计稿都是本地草稿),
+# 但 screenshots/ 例外 —— README 引用
+docs/*
+!docs/screenshots/

@@ -1,0 +1,31 @@
+services:
+  api:
+    build:
+      target: builder
+    volumes:
+      - ../apps/api:/app:cached
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    environment:
+      PYTHON_RELOAD: "true"
+
+  worker:
+    volumes:
+      - ../apps/api:/app:cached
+
+  web:
+    build:
+      target: builder
+    volumes:
+      - ../apps/web:/repo/apps/web:cached
+      - ../packages/shared-types:/repo/packages/shared-types:cached
+      - /repo/apps/web/node_modules
+      - /repo/.next
+    command: ["pnpm", "--filter", "web", "dev"]
+
+  widget:
+    build:
+      target: builder
+    volumes:
+      - ../apps/widget:/repo/apps/widget:cached
+      - /repo/apps/widget/node_modules
+    command: ["pnpm", "--filter", "widget", "dev", "--host", "0.0.0.0"]
