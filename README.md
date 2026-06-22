@@ -46,6 +46,43 @@
 
 ---
 
+## 适合的智能体服务
+
+从代码能力反推，本项目最适合以下 6 类业务场景；反之，**复杂多 Agent 协同、节点式工作流、模型训练/微调、高频实时控制**不在本项目领域——上对应专用框架。
+
+| # | 场景 | 契合度 | 关键理由 |
+|---|---|---|---|
+| 1 | 客服 / 售前售后助手 | ★★★★★ | widget 嵌入 + token 隔离 + 限流防刷 + admin 一站式管理，直接命中 |
+| 2 | 企业知识库问答 / 内部 RAG | ★★★★★ | 已有 `search_knowledge_base` MCP 工具 + 外部 RAG 接入 |
+| 3 | 公开知识服务 / 行业 FAQ | ★★★★ | 公开分享链接 + SSE 流式 + 移动 widget，加免责声明即可上线 |
+| 4 | 垂类业务助手 | ★★★★ | 加 1–2 个 MCP 工具（订单 / 库存 / CRM）就是业务助手，把对话变转化漏斗 |
+| 5 | 内容创作 / 营销文案 | ★★★ | 单轮 + 工具调用生成多模态内容；短板：长上下文 / 版本管理弱 |
+| 6 | 个人 / 团队效率助手 | ★★★ | widget 嵌内网 / Notion / 浏览器插件；短板：跟外部系统深度集成需自写 MCP server |
+
+**反例**（不要硬上）：
+
+- ❌ 复杂业务流程审批（节点 / 并行 / 回退） → 上工作流引擎
+- ❌ 金融 / 医疗高合规决策 → 专业系统 + 人工审核
+- ❌ 多角色 Agent 协作（销售 Agent + 技术 Agent 谈判） → AutoGen / CrewAI 类框架
+- ❌ 实时性敏感（交易撮合、毫秒级响应） → 专门的低延迟系统
+
+### 为什么是 Harness（本项目），不是工作流也不是纯 Agent 框架
+
+- **工作流（Dify / Coze / n8n）** 强在"流程已定，严格按图走"——客服、审批、批量任务很合适；但**用户提问开放、跨系统、路径不定**时画流程图会爆炸，新场景要重画，嵌入外部网站也麻烦。
+- **纯 Agent 框架（LangGraph / AutoGen）** 给开发者写循环用，**UI / 鉴权 / 限流 / 加密 / 管理后台 / 多入口分发都得自己搭**，上线成本极高。
+- **Harness 模式（本项目）** = "agent 自规划 + 一整套生产化壳子"。agent 自主决定下一步调哪个工具、要不要反思；工具不够 / 失败了就重规划。同时自带 UI、admin、限流、API key 加密、widget 嵌入、公开分享链接——直接上线。
+
+| 痛点 | 工作流 | 纯 Agent 框架 | **本项目（Harness）** |
+|---|---|---|---|
+| 用户提问开放、路径不定 | ❌ 要为每种情况画流程图 | ✅ 自己写循环 | ✅ agent 自规划 + [`plan_node`](apps/api/app/agents/chat_agent.py) + 工具去重 + 错误预算 |
+| 新工具接入 | ❌ 改图、重新发布 | ⚠️ 自己写 client | ✅ 接 MCP server 即可，agent 自动调度 |
+| 嵌入第三方网站 | ❌ 集成成本高 | ❌ 没"嵌入"概念 | ✅ widget bundle + token 鉴权 + Shadow DOM |
+| 上线需要的"壳子"（UI / 限流 / 加密 / admin） | ⚠️ 平台自带，但限流粗 | ❌ 全要自己写 | ✅ 全部开箱即用 |
+
+**一句话**：工作流适合"流程已知"，纯框架适合"自己造平台"，Harness 适合"**直接上线一个能自规划的 chat + agent 产品**"。
+
+---
+
 ## 技术栈
 
 | 层 | 选型 |
@@ -158,19 +195,7 @@ docker compose -f docker/docker-compose.yml build
 
 ---
 
-## 怎么定位本项目：工作流 / Agent / Jlmlh 三类对比
-
-选型时容易混淆的三类：**工作流编排**（Dify / Coze / n8n）、**Agent 框架**（LangGraph / AutoGen）、**Jlmlh 类自托管 chat + agent 平台**（本项目）。三者不是替代关系，是不同问题域：
-
-| 能力 | 工作流类（Dify / Coze / n8n） | Agent 框架（LangGraph / AutoGen） | **本项目（Jlmlh）** |
-|---|---|---|---|
-| 多步推理 | ❌ 靠人工编排节点 | ✅ ReAct / Plan-and-Execute | ✅ 自建 StateGraph + `max_steps` / 工具去重 / 错误预算 / token 累加 |
-| 工具调用 | ❌ 靠 HTTP 节点对接 | ✅ 函数调用 / MCP | ✅ MCP + 独立 [`plan_node`](apps/api/app/agents/chat_agent.py) 先规划再 dispatch |
-| 节点式拖拽编排 | ✅ | ❌ | ❌ |
-
-**一句话**：节点式拖拽是工作流类的事；纯 agent 循环是 Agent 框架的事；本项目做的是 **生产级 chat + agent + 多入口分发**，目标不是替代 Dify 也不是替代 LangChain，而是把它们放进一个**能直接上线、自带安全姿态**的壳里。
-
-### 几个值得展开的设计
+## 几个值得展开的设计
 
 **Agent 编排：[自建 StateGraph](apps/api/app/agents/chat_agent.py) + Plan-and-Execute**。直接用 `create_react_agent` 在工具出错或多步推理时容易烧 token 来自循环。我们用 LangGraph 自己定义 StateGraph，显式编码四个边界——`max_steps` 步数预算、工具去重（LLM 反复调同一个 tool → 检测到后强制 final）、3 次错误预算强制 final、token 累加并随 SSE `done` 推送。再叠一个 [`plan_node`](apps/api/app/agents/chat_agent.py)：用专门的 planner LLM（可配成更便宜的小模型）先决定第一步用哪个工具，再让执行 LLM 实际调用——LLM 一次性规划在多工具场景下经常错配工具（"天气工具"用到"股票"上下文），先规划后执行降低错配率。
 
